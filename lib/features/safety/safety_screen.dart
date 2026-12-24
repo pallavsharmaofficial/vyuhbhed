@@ -20,6 +20,7 @@ class SafetyScreen extends ConsumerWidget {
 
   /// Opened on purpose from Settings, so the screen must not claim that
   /// something the person wrote was worrying.
+  final bool asked;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
