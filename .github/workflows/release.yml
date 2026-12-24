@@ -70,7 +70,7 @@ jobs:
 
       - name: Build
         # arm64 only — see docs/RELEASE.md. SAATH_MODEL_BASE_URL is optional;
-        # without it the app runs the preview engine and says so.
+        # without it the app uses its built-in coach and offers no download.
         run: |
           flutter build apk --release \
             --target-platform android-arm64 \
@@ -106,7 +106,5 @@ jobs:
             **Android, arm64, Android 10+.**
 
             Download the `.apk`, open it on your phone, and allow installs from
-            this source when asked. Nothing you type in Saath leaves your phone.
-
-            If your build has no model host configured, the counsellor runs
-            scripted sample replies and Settings says so.
+            this source when asked. Everything works offline. What you type
+            to the coach leaves the phone only if you add your own Gemini key.

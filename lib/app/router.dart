@@ -16,6 +16,7 @@ import '../features/coach/settings_screen.dart';
 import '../features/coach/today_screen.dart';
 import '../features/coach/track_screen.dart';
 import '../features/coach/welcome_screen.dart';
+import '../features/safety/safety_screen.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../ui/atmosphere.dart';
@@ -40,6 +41,7 @@ class Routes {
   static const settings = '/settings';
   static const model = '/settings/model';
   static const profile = '/settings/profile';
+  static const safety = '/safety';
 
   // Inherited, unregistered.
   static const onboardingNames = '/onboarding/names';
@@ -53,7 +55,6 @@ class Routes {
   static const repairMerged = '/repair/merged';
   static const repairCoolDown = '/repair/cooldown';
   static const repairClose = '/repair/close';
-  static const safety = '/safety';
   static const editOrigin = '/settings/origin';
   static const weeklyPulse = '/week';
 }
@@ -161,6 +162,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootKey,
         path: Routes.journal,
         pageBuilder: (c, s) => _fade(const CoachJournalScreen(), s),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootKey,
+        path: Routes.safety,
+        // `extra: true` means the person opened it themselves from Settings.
+        pageBuilder: (c, s) => _fade(SafetyScreen(asked: s.extra == true), s),
       ),
       GoRoute(
         parentNavigatorKey: _rootKey,

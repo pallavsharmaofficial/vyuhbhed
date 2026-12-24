@@ -31,8 +31,8 @@ class TestApp {
       overrides: [
         keyValueStoreProvider.overrideWithValue(store),
         counsellorEngineProvider.overrideWithValue(engine),
-        coachEngineProvider
-            .overrideWithValue(MockCoachEngine(delay: Duration.zero)),
+        coachEngineProvider.overrideWithValue(
+            const BuiltInCoachEngine(delay: Duration.zero, seed: 1)),
         // Nothing in a test may reach the native inference engine or start a
         // multi-gigabyte download.
         modelRuntimeProvider.overrideWithValue(this.runtime),

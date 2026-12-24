@@ -1,18 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:vyuhbhed/core/key_value_store.dart';
 import 'package:vyuhbhed/features/coach/coach_engine.dart';
 import 'package:vyuhbhed/features/coach/profile.dart';
 import 'package:vyuhbhed/features/coach/tracker.dart';
+import 'package:vyuhbhed/features/counsellor/engine.dart'
+    show CounsellorException;
 
 void main() {
-  final engine = MockCoachEngine(delay: Duration.zero);
+  const engine = BuiltInCoachEngine(delay: Duration.zero);
   const profile = CoachProfile(
       name: 'Asha', targetRole: 'Senior Flutter Developer', yearsExperience: 6);
 
-  test('the mock produces questions, a score and a resume review', () async {
+  test('the built-in coach answers every call without a model', () async {
     final qs = await engine.questions(const QuestionsRequest(
         profile: profile, round: InterviewRound.hr, hindi: false));
-    expect(qs, hasLength(5));
+    expect(qs, hasLength(6));
     final score = await engine.score(
         question: qs.first,
         answer: 'I am a Flutter dev.',
@@ -24,6 +28,31 @@ void main() {
     expect(review.fixes, isNotEmpty);
     expect(await engine.ask(question: 'help', profile: profile, hindi: false),
         isNotEmpty);
+  });
+
+  test('the online engine sends the key in a header, never in the URL',
+      () async {
+    late http.Request sent;
+    final online =
+        OnlineCoachEngine('secret-key', client: MockClient((request) async {
+      sent = request;
+      return http.Response(
+          '{"candidates":[{"content":{"parts":[{"text":"Do one thing."}]}}]}',
+          200);
+    }));
+    expect(await online.ask(question: 'help', profile: profile, hindi: false),
+        'Do one thing.');
+    expect(sent.url.toString(), isNot(contains('secret-key')));
+    expect(sent.headers['x-goog-api-key'], 'secret-key');
+    // Shut down by Google on 1 June 2026.
+    expect(sent.url.path, isNot(contains('gemini-2.0')));
+  });
+
+  test('a refused key surfaces as an error, not as an invented answer', () {
+    final online = OnlineCoachEngine('bad',
+        client: MockClient((_) async => http.Response('{}', 403)));
+    expect(online.ask(question: 'help', profile: profile, hindi: false),
+        throwsA(isA<CounsellorException>()));
   });
 
   test('AnswerScore clamps garbage into 1..5', () {

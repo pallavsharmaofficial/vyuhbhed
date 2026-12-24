@@ -57,7 +57,7 @@ printf 'Publishing %s (%.0f MB) to %s @ %s\n' \
 
 gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
   --title "Model files" \
-  --notes "On-device model files for Saath. Downloaded once by the app, on the user's say-so, over Wi-Fi.
+  --notes "Optional on-device model files for Vyuhbhed. Downloaded once by the app, on the user's say-so, over Wi-Fi.
 
 These are third-party models redistributed under their own licences — check the
 upstream repository for terms before relying on this."

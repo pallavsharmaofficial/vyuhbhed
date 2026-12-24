@@ -7,8 +7,8 @@ assumes a machine that has built the app before.
 
 | | |
 |---|---|
-| iOS bundle ID | `in.saathhamesha.app` |
-| Android application ID | `in.saathhamesha.app` |
+| iOS bundle ID | see `ios/Runner.xcodeproj` |
+| Android application ID | `in.vickysolutions.vyuhbhed` |
 | Store name | Vyuhbhed |
 | Minimum iOS | 16.0 |
 | Minimum Android | API 29 (Android 10) |
@@ -23,12 +23,14 @@ The version lives in exactly two places and a test enforces that they agree:
 ```bash
 flutter pub get
 flutter analyze          # must be clean, not "only infos"
-flutter test             # 171 tests
+flutter test
 ```
 
 Then re-verify the helpline numbers against the operators' own published pages
-and bump `Helplines.verifiedOn` in `lib/core/helplines.dart`. Settings → About
-shows that date to the user, so a stale value is visible in the product.
+and bump `Helplines.verifiedOn` in `lib/core/helplines.dart`. Ring each one before a public release.
+Also check that `OnlineCoachEngine.modelName` is still listed at
+https://ai.google.dev/gemini-api/docs/deprecations: Gemini models are switched
+off on a schedule and the app then fails for everyone with a key.
 
 ## Android
 
@@ -96,30 +98,33 @@ flutter build ipa --release
 ```
 
 Signing is configured in Xcode against the team that owns
-`in.saathhamesha.app`. `ios/Runner/PrivacyInfo.xcprivacy` is registered in the
+`in.vickysolutions.vyuhbhed`. `ios/Runner/PrivacyInfo.xcprivacy` is registered in the
 Runner target's Resources phase — confirm it is present in the built
 `Runner.app` before uploading, because App Store Connect rejects the archive
 silently late if it is missing.
 
+## Store build and listing
+
+```bash
+./tool/build-store-apk.sh       # signed APK, checked, copied to ~/Desktop/PhonePe-APKs
+flutter test --update-goldens tool/screenshots   # store/screenshots/
+```
+
+Listing text, in English and Hindi, is in `store/LISTING.md`.
+
 ## Store answers already decided in code
 
-- **Encryption** — `ITSAppUsesNonExemptEncryption = false` in `Info.plist`.
-  True today: the app makes no network calls at all. This changes the day
-  pairing ships.
-- **Data Safety / Privacy Nutrition Label** — no data collected, no data
-  shared, no tracking. `PrivacyInfo.xcprivacy` declares one required-reason
-  API: `UserDefaults` (CA92.1), used by `shared_preferences`.
+- **Data Safety** — the developer collects nothing. With the user's own Gemini
+  key, the text they enter and their profile go to Google. Job boards open with
+  the role and city. Declare it the way each store asks about data sent to a
+  third party at the user's request.
+- **Permissions** — INTERNET and biometrics. RECORD_AUDIO is removed.
 - **Backups** — Android cloud backup and device transfer are both disabled
-  (`android/app/src/main/res/xml/data_extraction_rules.xml`). The journal and
-  origin story are meant to exist on one phone.
-- **Age rating** — 17+ on iOS / Mature on Play, for the relationship and
-  self-harm subject matter.
-- **Not medical advice** — Settings → About carries the "not a licensed
-  therapist" line, and the store listing must repeat it.
+  (`android/app/src/main/res/xml/data_extraction_rules.xml`).
+- **Age** — 18+, which the Gemini API terms also require.
 
-## Still open before a public launch
+## Optional: the on-device model
 
-The counsellor needs a host to download model files from — see
-`ModelHosting` in `lib/features/counsellor/model/model_catalogue.dart`. Without
-one the app runs its scripted preview engine and says so in Settings. Pairing
-and encrypted couple sync are not built.
+The app ships without one. To offer it, publish a model file with
+`tool/publish-model.sh`, build with `SAATH_MODEL_BASE_URL` and
+`SAATH_MODEL_IDS`, and try the answers on real phones first.

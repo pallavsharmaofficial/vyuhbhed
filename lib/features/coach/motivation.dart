@@ -45,12 +45,12 @@ class Motivation {
     ],
     Moment.lowEnergy: [
       (
-        'Even the loudest ninja has days he cannot get off the floor. Do one small thing. One.',
-        'सबसे शोर करने वाले निंजा के भी ऐसे दिन होते हैं। एक छोटा काम करो। बस एक।'
+        'Even the toughest fighter has days they cannot get off the floor. Do one small thing. One.',
+        'सबसे मज़बूत लड़ने वाले के भी ऐसे दिन होते हैं। एक छोटा काम करो। बस एक।'
       ),
       (
-        'Low chakra is not no chakra. Send one application and call it a win.',
-        'कम चक्र, शून्य चक्र नहीं है। एक आवेदन भेजो और जीत मान लो।'
+        'Low energy is not no energy. Send one application and call it a win.',
+        'कम ऊर्जा, शून्य ऊर्जा नहीं है। एक आवेदन भेजो और जीत मान लो।'
       ),
       (
         'Rest is part of the arc, not a break from it. Log the check-in; that already counts.',
@@ -69,8 +69,8 @@ class Motivation {
     ],
     Moment.needToApply: [
       (
-        'A dream without a wanted poster is just a nap. Put your name out there.',
-        'बिना वॉन्टेड पोस्टर का सपना बस एक झपकी है। अपना नाम बाहर रखो।'
+        'A dream nobody hears about is just a nap. Put your name out there.',
+        'जिस सपने का किसी को पता नहीं, वह बस एक झपकी है। अपना नाम बाहर रखो।'
       ),
       (
         'You do not need to feel ready. You need to press Apply. The feeling shows up later.',

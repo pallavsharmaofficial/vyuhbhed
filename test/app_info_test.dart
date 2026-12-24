@@ -17,8 +17,10 @@ void main() {
     expect(AppInfo.buildNumber.toString(), match.group(2));
   });
 
-  test('the Gemma attribution is present for the Terms of Use', () {
+  test('every downloadable model is attributed', () {
     expect(AppInfo.modelAttribution, contains('Gemma'));
     expect(AppInfo.modelAttribution, contains('Google'));
+    expect(AppInfo.modelAttribution, contains('Qwen'));
+    expect(AppInfo.modelAttribution, isNot(contains('Saath')));
   });
 }

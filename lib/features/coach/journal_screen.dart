@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../app/router.dart';
 import '../../core/app_state.dart';
 import '../../core/journal.dart';
 import '../../core/strings.dart';
@@ -11,6 +12,7 @@ import '../../theme/tokens.dart';
 import '../../ui/atmosphere.dart';
 import '../../ui/glass.dart';
 import '../../ui/text_prompt.dart';
+import '../counsellor/safety.dart';
 import 'coach_strings.dart';
 
 /// Plain notes on the shared JournalStore. Rejections, wins, patterns.
@@ -33,6 +35,10 @@ class CoachJournalScreen extends ConsumerWidget {
           title: first.length > 80 ? '${first.substring(0, 77)}…' : first,
           body: body,
         );
+    // The entry is saved first: nobody should lose what they wrote.
+    if (context.mounted && safetyClassifier.firesForWork(body)) {
+      await context.push(Routes.safety);
+    }
   }
 
   @override

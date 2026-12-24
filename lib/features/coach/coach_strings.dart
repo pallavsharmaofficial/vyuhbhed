@@ -26,8 +26,8 @@ class T {
   String get tagline => _t('Your notice period, run like a campaign.',
       'आपका नोटिस पीरियड — एक अभियान की तरह।');
   String get taglineSub => _t(
-      'One plan for every day, mock interviews that score you, a resume that gets read, and a coach for the bad afternoons. On your phone.',
-      'हर दिन की एक योजना, स्कोर देने वाले मॉक इंटरव्यू, पढ़ा जाने वाला रिज़्यूमे, और बुरे दिनों के लिए एक कोच। आपके फ़ोन पर।');
+      'One plan for every day, mock interviews with quick feedback, a resume check, and a coach for the bad afternoons. On your phone.',
+      'हर दिन की एक योजना, तुरंत प्रतिक्रिया वाले मॉक इंटरव्यू, रिज़्यूमे की जाँच, और बुरे दिनों के लिए एक कोच। आपके फ़ोन पर।');
   String get introPlanTitle => _t('Every morning: one screen, four things.',
       'हर सुबह: एक स्क्रीन, चार काम।');
   String get introPlanBody => _t(
@@ -37,8 +37,8 @@ class T {
       'Offline by default. Online if you choose.',
       'डिफ़ॉल्ट ऑफ़लाइन। चाहें तो ऑनलाइन।');
   String get introPrivateBody => _t(
-      'The coach runs on the phone from a model you download once. Paste your own Gemini key in Settings for sharper answers — then, and only then, your text leaves the device.',
-      'कोच फ़ोन पर चलता है, एक बार डाउनलोड किए मॉडल से। तेज़ जवाबों के लिए सेटिंग्स में अपनी Gemini key डालें — तब, और सिर्फ़ तब, आपका टेक्स्ट फ़ोन से बाहर जाता है।');
+      'The plan, the tracker, mock interviews and the resume check all work without internet. Want AI answers too? Paste your own Gemini key in Settings. Only then does what you type to the coach leave the phone.',
+      'योजना, ट्रैकर, मॉक इंटरव्यू और रिज़्यूमे की जाँच बिना इंटरनेट चलते हैं। AI के जवाब भी चाहिए? सेटिंग्स में अपनी Gemini key डालें। तभी कोच को लिखी बात फ़ोन से बाहर जाती है।');
 
   // ── Profile onboarding ────────────────────────────────────────────────────
   String get profileTitle => _t('What are we going after?', 'निशाना क्या है?');
@@ -146,9 +146,16 @@ class T {
 
   // ── Practice ──────────────────────────────────────────────────────────────
   String get practiceTitle => _t('Mock interview', 'मॉक इंटरव्यू');
-  String get practiceBody => _t(
-      'Six questions for your target role. Type your answer; get a score and a stronger version of what you said.',
-      'आपकी लक्ष्य भूमिका के लिए छह सवाल। जवाब लिखिए; स्कोर पाइए और अपने जवाब का बेहतर रूप।');
+  String practiceBody(EngineKind k) => k == EngineKind.builtIn
+      ? _t(
+          'Six common questions for the round you pick. Type your answer and get a quick check of its length, order and detail.',
+          'चुने हुए राउंड के छह आम सवाल। जवाब लिखिए और लंबाई, क्रम और विवरण की तुरंत जाँच पाइए।')
+      : _t(
+          'Questions for your target role. Type your answer; get a score and a stronger version of what you said.',
+          'आपकी लक्ष्य भूमिका के लिए सवाल। जवाब लिखिए; स्कोर पाइए और अपने जवाब का बेहतर रूप।');
+  String get builtInScoreNote => _t(
+      'Scored by simple rules on this phone. They check how you said it, not whether it is right.',
+      'यह स्कोर इसी फ़ोन पर सरल नियमों से बना है। ये देखते हैं कि आपने कैसे कहा, यह नहीं कि बात सही है या नहीं।');
   String round(InterviewRound r) => switch (r) {
         InterviewRound.hr => _t('HR round', 'HR राउंड'),
         InterviewRound.technical => _t('Technical', 'तकनीकी'),
@@ -216,9 +223,19 @@ class T {
   String get promptCounter => _t('Got a counter-offer', 'काउंटर-ऑफ़र मिला');
   String get promptStuck => _t('No calls for a week', 'हफ़्ते से कोई कॉल नहीं');
   String get promptPanic => _t('I am panicking', 'मुझे घबराहट हो रही है');
-  String get coachFailed => _t(
-      'The coach could not answer. If you are offline, download the model in Settings; if you pasted a key, check it.',
-      'कोच जवाब नहीं दे सका। ऑफ़लाइन हैं तो सेटिंग्स में मॉडल डाउनलोड करें; key डाली है तो जाँचें।');
+  String get builtInCoachNote => _t(
+      'Written answers to common job-hunt questions, no AI. Add a Gemini key in Settings to ask anything.',
+      'नौकरी की तलाश के आम सवालों के लिखे हुए जवाब, बिना AI। कुछ भी पूछने के लिए सेटिंग्स में Gemini key डालें।');
+  String coachFailed(EngineKind k) => switch (k) {
+        EngineKind.online => _t(
+            'Gemini did not answer. Check your internet and your key in Settings, or remove the key to use the built-in coach.',
+            'Gemini से जवाब नहीं आया। इंटरनेट और सेटिंग्स में अपनी key जाँचें, या key हटाकर बिल्ट-इन कोच इस्तेमाल करें।'),
+        EngineKind.onDevice => _t(
+            'The model on this phone could not answer. Try again, or remove it in Settings to use the built-in coach.',
+            'इस फ़ोन का मॉडल जवाब नहीं दे सका। दोबारा कोशिश करें, या सेटिंग्स में उसे हटाकर बिल्ट-इन कोच इस्तेमाल करें।'),
+        EngineKind.builtIn => _t(
+            'That did not work. Try again.', 'यह नहीं हुआ। दोबारा कोशिश करें।'),
+      };
 
   // ── Journal ───────────────────────────────────────────────────────────────
   String get journalTitle => _t('Journal', 'डायरी');
@@ -234,8 +251,9 @@ class T {
   String get editProfile => _t('Edit profile', 'प्रोफ़ाइल बदलें');
   String get engine => _t('Coach engine', 'कोच इंजन');
   String engineKind(EngineKind k) => switch (k) {
-        EngineKind.preview =>
-          _t('Sample replies — no model yet', 'नमूना जवाब — अभी मॉडल नहीं'),
+        EngineKind.builtIn => _t(
+            'Built-in checks and written answers: no AI, works offline',
+            'बिल्ट-इन जाँच और लिखे हुए जवाब: बिना AI, ऑफ़लाइन'),
         EngineKind.onDevice => _t('On-device model — offline, private',
             'ऑन-डिवाइस मॉडल — ऑफ़लाइन, निजी'),
         EngineKind.online => _t(
@@ -247,7 +265,7 @@ class T {
   /// is the full sentence for Settings; a whole sentence in a pill overflows
   /// the header row.
   String engineBadge(EngineKind k) => switch (k) {
-        EngineKind.preview => _t('Sample', 'नमूना'),
+        EngineKind.builtIn => _t('Built-in', 'बिल्ट-इन'),
         EngineKind.onDevice => _t('On this phone', 'इसी फ़ोन पर'),
         // A brand name, not copy — never routed through _t.
         EngineKind.online => 'Gemini',
@@ -255,21 +273,19 @@ class T {
   String get apiKey =>
       _t('Gemini API key (optional)', 'Gemini API key (वैकल्पिक)');
   String get apiKeyBody => _t(
-      'Free from aistudio.google.com. With a key, answers come from Gemini online and what you type is sent to Google. Leave it empty to stay fully offline.',
-      'aistudio.google.com से मुफ़्त। key के साथ जवाब Gemini से ऑनलाइन आते हैं और आपका टेक्स्ट Google को जाता है। पूरी तरह ऑफ़लाइन रहने के लिए खाली छोड़ें।');
+      'Get one from aistudio.google.com. With a key, answers come from Gemini and what you type to the coach goes to Google with your profile details. On the free tier Google may use it to improve its products, so leave out phone numbers and addresses. Leave this empty to stay offline.',
+      'aistudio.google.com से मिलती है। key डालने पर जवाब Gemini से आते हैं और कोच को लिखी बात आपकी प्रोफ़ाइल की जानकारी के साथ Google को जाती है। मुफ़्त इस्तेमाल में Google इसे अपने उत्पाद सुधारने में लगा सकता है, इसलिए फ़ोन नंबर और पता न लिखें। ऑफ़लाइन रहने के लिए खाली छोड़ें।');
   String get apiKeySaved =>
       _t('Key saved on this phone.', 'key इस फ़ोन पर सहेजी गई।');
   String get apiKeyRemoved =>
       _t('Key removed. Offline only.', 'key हटाई। सिर्फ़ ऑफ़लाइन।');
-  String get reminders => _t('Reminders', 'रिमाइंडर');
-  String get remindersBody => _t(
-      'Set a morning plan time and an evening review time. Phone notifications arrive in the next update; until then the app shows the plan whenever you open it.',
-      'सुबह की योजना और शाम की समीक्षा का समय तय करें। फ़ोन नोटिफ़िकेशन अगले अपडेट में आएँगे; तब तक ऐप खोलते ही योजना दिखती है।');
-  String get morningTime => _t('Morning plan', 'सुबह की योजना');
-  String get eveningTime => _t('Evening review', 'शाम की समीक्षा');
   String get privacyBody => _t(
-      'Applications, mocks, journal and profile stay on this phone. Nothing is sent anywhere unless you add a Gemini key.',
-      'आवेदन, मॉक, डायरी और प्रोफ़ाइल इसी फ़ोन पर रहते हैं। Gemini key न डालें तो कुछ भी कहीं नहीं जाता।');
+      'Applications, mocks, journal and profile stay on this phone. Two things use the internet: opening a job site sends it your role and city, and a Gemini key sends what you type to the coach to Google.',
+      'आवेदन, मॉक, डायरी और प्रोफ़ाइल इसी फ़ोन पर रहते हैं। दो चीज़ें इंटरनेट इस्तेमाल करती हैं: जॉब साइट खोलने पर आपकी भूमिका और शहर उसे जाते हैं, और Gemini key डालने पर कोच को लिखी बात Google को जाती है।');
+  String get helplinesBody => _t(
+      'Free numbers to call if this stretch gets too heavy.',
+      'अगर यह समय बहुत भारी लगे, तो कॉल करने के लिए मुफ़्त नंबर।');
+  String get openHelplines => _t('See the numbers', 'नंबर देखें');
   String get deleteBody => _t(
       'Everything logged in this app will be removed from this phone. There is no copy anywhere else.',
       'इस ऐप में लॉग किया सब इस फ़ोन से मिट जाएगा। कहीं और कोई प्रति नहीं।');

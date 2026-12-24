@@ -59,8 +59,10 @@ class Helplines {
       name: 'iCall (TISS)',
       nameHi: 'आईकॉल (TISS)',
       number: '9152987821',
-      hours: 'Counsellors · Mon–Sat, 10am–8pm',
-      hoursHi: 'काउंसलर · सोम–शनि, सुबह 10 – रात 8',
+      // Published hours differ between sources, so only the part they agree
+      // on is stated.
+      hours: 'Counsellors · Mon–Sat, not at night',
+      hoursHi: 'काउंसलर · सोम–शनि, रात में नहीं',
     ),
     Helpline(
       name: 'Vandrevala Foundation',

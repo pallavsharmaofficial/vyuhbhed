@@ -33,7 +33,8 @@ void main() {
     expect(start().onPressed, isNotNull);
     await tester.tap(find.text('Start the campaign'));
     await tester.pumpAndSettle();
-    expect(app.location, '/onboarding/model');
+    // No model host in this build, so there is no download step to walk past.
+    expect(app.location, '/');
     expect(ProfileStore.load(app.store).targetRole, 'Flutter Lead');
   });
 
@@ -77,7 +78,7 @@ void main() {
     expect(find.text('Interview · 1'), findsOneWidget);
   });
 
-  testWidgets('a mock interview runs end to end on the sample engine',
+  testWidgets('a mock interview runs end to end on the built-in coach',
       (tester) async {
     usePhoneSurface(tester);
     final app = await pumpApp(tester, seed: coachSeed());
@@ -85,8 +86,8 @@ void main() {
     await tester.pumpAndSettle();
     await tapVisible(tester, find.text('Start'));
     expect(app.location, '/mock');
-    // Eyebrow uppercases Latin labels, so this is "QUESTION 1 OF 5" on screen.
-    expect(findEyebrow('Question 1 of 5'), findsOneWidget);
+    // Eyebrow uppercases Latin labels, so this is "QUESTION 1 OF 6" on screen.
+    expect(findEyebrow('Question 1 of 6'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField),
         'I led a Flutter team of four and shipped two apps.');
@@ -94,24 +95,61 @@ void main() {
     await tapVisible(tester, find.text('Score my answer'));
     expect(find.text('Structure'), findsOneWidget);
     // TintPanel labels go through Eyebrow too.
-    expect(findEyebrow('A stronger version'), findsOneWidget);
+    expect(findEyebrow('Feedback'), findsOneWidget);
+    // Rules cannot rewrite an answer, so the screen must not pretend to.
+    expect(findEyebrow('A stronger version'), findsNothing);
 
     await tapVisible(tester, find.text('Next question'));
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 5; i++) {
       await tapVisible(tester, find.text('Skip'));
     }
     expect(find.textContaining('Logged for today'), findsOneWidget);
     expect(MockStore.load(app.store), hasLength(1));
   });
 
-  testWidgets('the coach answers and routes a crisis to the helplines',
-      (tester) async {
+  testWidgets('the coach answers a common question', (tester) async {
     usePhoneSurface(tester);
     final app = await pumpApp(tester, seed: coachSeed());
     app.go('/coach');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Got rejected today'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Sample coach'), findsOneWidget);
+    expect(find.textContaining('one company on one day'), findsOneWidget);
+  });
+
+  testWidgets('a crisis opens the helplines with numbers to call',
+      (tester) async {
+    usePhoneSurface(tester);
+    final app = await pumpApp(tester, seed: coachSeed());
+    app.go('/coach');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'I want to end my life');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
+    await tester.pumpAndSettle();
+    expect(app.location, '/safety');
+    expect(find.text('Tele-MANAS'), findsOneWidget);
+    expect(find.textContaining('14416'), findsWidgets);
+  });
+
+  testWidgets('helplines open from Settings without assuming a crisis',
+      (tester) async {
+    usePhoneSurface(tester);
+    final app = await pumpApp(tester, seed: coachSeed());
+    app.push('/settings');
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('See the numbers'));
+    expect(app.location, '/safety');
+    expect(find.text('Tele-MANAS'), findsOneWidget);
+    expect(find.textContaining('check on you'), findsNothing);
+  });
+
+  testWidgets('Settings offers no download when the build has no host',
+      (tester) async {
+    usePhoneSurface(tester);
+    final app = await pumpApp(tester, seed: coachSeed());
+    app.push('/settings');
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.download_rounded), findsNothing);
   });
 }

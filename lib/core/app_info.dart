@@ -6,14 +6,16 @@
 class AppInfo {
   AppInfo._();
 
-  static const version = '0.2.1';
-  static const buildNumber = 3;
+  static const version = '0.3.0';
+  static const buildNumber = 4;
 
   static const displayVersion = '$version ($buildNumber)';
 
-  /// Shown in Settings → About, as the Gemma Terms of Use require once the
-  /// model ships. Kept here now so it cannot be forgotten at launch.
+  /// Shown on the licences page. Covers every model the catalogue can offer,
+  /// so it stays true whichever one a build is set up to download.
   static const modelAttribution =
-      'The on-device counsellor will run Gemma, provided by Google under the '
-      'Gemma Terms of Use. Saath is not affiliated with or endorsed by Google.';
+      'Some versions can download an AI model that runs on the phone. Gemma is '
+      'provided by Google under the Gemma Terms of Use. Qwen2.5-1.5B is '
+      'provided by Alibaba Cloud under the Apache License 2.0. Vyuhbhed is not '
+      'affiliated with or endorsed by Google or Alibaba Cloud.';
 }

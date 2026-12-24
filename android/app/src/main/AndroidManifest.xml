@@ -1,7 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Voice input. Requested at the moment the user taps the microphone,
-         never at launch, and the app is fully usable if it is refused. -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Gemini, when the user adds a key, and the optional model download.
+         Flutter adds INTERNET to debug builds only, so leaving this to a
+         plugin risks a release build that cannot reach the network. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- No screen in Vyuhbhed records audio. The speech plugin is inherited
+         from a sister app, so the permission is removed rather than left out:
+         a plugin manifest could otherwise merge it back in. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"
+        tools:node="remove"/>
 
     <application
         android:label="Vyuhbhed"
