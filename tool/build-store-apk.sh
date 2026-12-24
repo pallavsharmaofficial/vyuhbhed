@@ -25,7 +25,7 @@ flutter test
 
 # No AI model ships in this build, so the Qualcomm accelerator libraries
 # (about 54 MB) would never be used.
-ORG_GRADLE_PROJECT_saathExcludeQnn=true \
+ORG_GRADLE_PROJECT_saathExcludeQnn=true ORG_GRADLE_PROJECT_vyuhbhedArmOnly=true \
   flutter build apk --release --target-platform android-arm,android-arm64
 
 ./tool/verify-apk.sh "$APK"

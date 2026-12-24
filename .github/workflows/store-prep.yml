@@ -30,7 +30,7 @@ jobs:
         with: {flutter-version: 3.44.8, channel: stable, cache: true}
       - run: flutter pub get
       - name: Release build, 32 and 64 bit
-        env: {ORG_GRADLE_PROJECT_saathExcludeQnn: 'true'}
+        env: {ORG_GRADLE_PROJECT_saathExcludeQnn: 'true', ORG_GRADLE_PROJECT_vyuhbhedArmOnly: 'true'}
         run: flutter build apk --release --target-platform android-arm,android-arm64
       - run: |
           A=build/app/outputs/flutter-apk/app-release.apk

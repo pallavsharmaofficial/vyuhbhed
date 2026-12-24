@@ -66,6 +66,17 @@ android {
         }
     }
 
+    // Store APKs carry arm code only. Some plugins still add x86_64 stubs, and an
+    // x86_64 device or emulator would then pick that folder, find no Flutter
+    // engine in it and crash. Without the folder it runs the arm code instead.
+    if (project.findProperty("vyuhbhedArmOnly") == "true") {
+        packaging {
+            jniLibs {
+                excludes += setOf("lib/x86_64/**", "lib/x86/**")
+            }
+        }
+    }
+
     signingConfigs {
         if (hasReleaseKeystore) {
             create("release") {
