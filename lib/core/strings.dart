@@ -53,16 +53,14 @@ class S {
 
   // ── Web build ─────────────────────────────────────────────────────────────
   String get webPreviewBanner => _t(
-        'A preview. The coach here gives sample replies — the real one runs on your phone, offline.',
-        'यह एक झलक है। यहाँ कोच के जवाब नमूने हैं — असली कोच आपके फ़ोन पर, बिना इंटरनेट चलता है।',
+        'The browser version. Nothing here syncs with the Android app.',
+        'यह ब्राउज़र वाला संस्करण है। यहाँ का डेटा Android ऐप से नहीं जुड़ता।',
       );
   String get webPreviewShort => _t(
-        'Preview — sample replies, not the real coach.',
-        'झलक — नमूने के जवाब, असली कोच नहीं।',
-      );
+      'Browser version. Does not sync.', 'ब्राउज़र संस्करण। सिंक नहीं होता।');
   String get webWhyNoModel => _t(
-        'The counsellor is a model that runs on your phone. A browser is the wrong place for a download that size, so this preview uses written sample replies instead. Everything else here is the real app.',
-        'काउंसलर एक मॉडल है जो आपके फ़ोन पर चलता है। इतने बड़े डाउनलोड के लिए ब्राउज़र सही जगह नहीं, इसलिए इस झलक में लिखे हुए नमूना जवाब हैं। बाक़ी सब असली ऐप ही है।',
+        'The AI model runs only on a phone. Here the coach uses its built-in checks and written answers.',
+        'AI मॉडल सिर्फ़ फ़ोन पर चलता है। यहाँ कोच अपनी बिल्ट-इन जाँच और लिखे हुए जवाब देता है।',
       );
 
   // ── Common ────────────────────────────────────────────────────────────────
@@ -171,8 +169,8 @@ class S {
   String get modelCancel => _t('Cancel download', 'डाउनलोड रोकें');
   String get modelLater => _t('Not now', 'अभी नहीं');
   String get modelSkipNote => _t(
-        'You can start without it. Planning and tracking work today; the coach gives sample replies until a model is here or you add a Gemini key in Settings.',
-        'आप इसके बिना भी शुरू कर सकते हैं। योजना और ट्रैकिंग आज भी चलती है; मॉडल या Gemini key आने तक कोच नमूना जवाब देगा।',
+        'You can start without it. The built-in coach works offline, and you can add the model later in Settings.',
+        'आप इसके बिना भी शुरू कर सकते हैं। बिल्ट-इन कोच बिना इंटरनेट चलता है, और मॉडल बाद में सेटिंग्स से जोड़ सकते हैं।',
       );
   String get modelReady =>
       _t('The coach is on your phone', 'कोच आपके फ़ोन पर है');
@@ -182,8 +180,8 @@ class S {
       );
   String get modelRemove => _t('Remove the model', 'मॉडल हटाएँ');
   String modelRemoveBody(String size) => _t(
-        'Frees $size. The counsellor goes back to its scripted preview until you download it again.',
-        '$size खाली होगा। जब तक आप दोबारा डाउनलोड न करें, काउंसलर अपने लिखे हुए प्रीव्यू पर लौट जाएगा।',
+        'Frees $size. The coach goes back to its built-in checks until you download it again.',
+        '$size खाली होगा। जब तक आप दोबारा डाउनलोड न करें, कोच बिल्ट-इन जाँच पर लौट जाएगा।',
       );
   String get modelRemoveConfirm => _t('Remove it?', 'हटा दें?');
   String get modelChoose => _t('Which model', 'कौन-सा मॉडल');
@@ -200,8 +198,8 @@ class S {
   String get modelOpenName =>
       _t('No licence needed, larger', 'बिना लाइसेंस, बड़ा');
   String get modelNotConfigured => _t(
-        'This build has no download host configured, so the counsellor stays in preview.',
-        'इस बिल्ड में डाउनलोड होस्ट सेट नहीं है, इसलिए काउंसलर प्रीव्यू में ही रहेगा।',
+        'This version has no AI model to download. The built-in coach works without one.',
+        'इस संस्करण में डाउनलोड के लिए AI मॉडल नहीं है। बिल्ट-इन कोच उसके बिना चलता है।',
       );
   String get modelFailed =>
       _t('The download did not finish.', 'डाउनलोड पूरा नहीं हुआ।');
@@ -629,7 +627,7 @@ class S {
       'आपकी शुरुआत की कहानी, डायरी और चेक-इन इस फ़ोन से मिट जाएँगे। कहीं और कोई प्रति नहीं है, इसलिए इसे वापस नहीं लाया जा सकता।');
   String get deleteConfirmAction => _t('Delete everything', 'सब कुछ मिटाएँ');
   String get everythingDeleted => _t('Everything deleted', 'सब कुछ मिट गया');
-  String get counsellorModel => _t('Counsellor model', 'काउंसलर मॉडल');
+  String get counsellorModel => _t('Coach model', 'कोच मॉडल');
   String get modelPreviewBody => _t(
       'Preview engine — scripted replies, no AI model on the device yet. Gemma 3n runs here once the on-device spike lands, and nothing about that changes what leaves the phone: still nothing.',
       'प्रीव्यू इंजन — लिखे हुए जवाब, अभी डिवाइस पर कोई AI मॉडल नहीं। ऑन-डिवाइस काम पूरा होते ही Gemma 3n यहाँ चलेगा — और तब भी फ़ोन से कुछ बाहर नहीं जाएगा।');

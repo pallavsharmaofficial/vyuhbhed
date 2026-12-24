@@ -14,6 +14,7 @@ import '../counsellor/model/model_manager.dart';
 import '../counsellor/model/prompts.dart' show Prompts;
 import 'coach_prompts.dart';
 import 'profile.dart';
+import 'rules_coach.dart';
 
 // ── Results ──────────────────────────────────────────────────────────────────
 
@@ -146,7 +147,7 @@ enum InterviewRound {
 
 /// Where answers come from. Online is opt-in: the candidate pastes their own
 /// Gemini API key in Settings and everything they type is then sent to Google.
-enum EngineKind { preview, onDevice, online }
+enum EngineKind { builtIn, onDevice, online }
 
 abstract class CoachEngine {
   EngineKind get kind;
@@ -234,95 +235,84 @@ abstract class _JsonCoachEngine implements CoachEngine {
   }
 }
 
-/// Scripted stand-in so every screen works and tests run without a model.
-class MockCoachEngine extends _JsonCoachEngine {
-  MockCoachEngine({this.delay = const Duration(milliseconds: 400)});
+/// No AI at all: rules and written answers that work offline from the first
+/// launch. See [RulesCoach] for what it does and does not claim to know.
+class BuiltInCoachEngine implements CoachEngine {
+  const BuiltInCoachEngine({
+    this.delay = const Duration(milliseconds: 400),
+    this.seed,
+  });
+
+  /// A short pause so a result reads as a response, not a flicker.
   final Duration delay;
 
-  @override
-  EngineKind get kind => EngineKind.preview;
+  /// Fixes the question order. Null means a different mock each time.
+  final int? seed;
+
+  static const _rules = RulesCoach();
 
   @override
-  Future<String> generate(String prompt) async {
-    if (delay > Duration.zero) await Future<void>.delayed(delay);
-    final hi = prompt.contains('in Hindi');
-    if (prompt.contains('"questions"')) {
-      return jsonEncode({
-        'questions': [
-          {
-            'question': hi
-                ? 'अपने बारे में बताइए और यह भूमिका क्यों?'
-                : 'Tell me about yourself, and why this role?',
-            'lookingFor': hi
-                ? 'दो मिनट, वर्तमान → पिछला → क्यों यहाँ'
-                : 'Two minutes: present, past, why here.'
-          },
-          {
-            'question': hi
-                ? 'एक मुश्किल तकनीकी समस्या जो आपने हल की?'
-                : 'Describe a hard problem you solved recently.',
-            'lookingFor': hi
-                ? 'स्थिति, आपका फ़ैसला, नतीजा — संख्या के साथ'
-                : 'Situation, your decision, the result — with a number.'
-          },
-          {
-            'question': hi
-                ? 'आप नौकरी क्यों छोड़ रहे हैं?'
-                : 'Why are you leaving your current job?',
-            'lookingFor': hi
-                ? 'आगे की ओर, बिना शिकायत'
-                : 'Forward-looking, no complaints about the employer.'
-          },
-          {
-            'question': hi
-                ? 'आपकी अपेक्षित सैलरी?'
-                : 'What are your salary expectations?',
-            'lookingFor': hi
-                ? 'रेंज दीजिए, बाज़ार का आधार बताइए'
-                : 'Give a range anchored to market data, not your current CTC.'
-          },
-          {
-            'question':
-                hi ? 'कोई सवाल हमारे लिए?' : 'Do you have questions for us?',
-            'lookingFor': hi
-                ? 'टीम, सफलता का मापदंड, अगला कदम'
-                : 'Team, how success is measured, next steps.'
-          },
-        ]
-      });
-    }
-    if (prompt.contains('"strongerAnswer"')) {
-      return jsonEncode({
-        'structure': 3,
-        'specificity': 2,
-        'feedback': hi
-            ? 'ढाँचा ठीक है; एक ठोस संख्या या नाम जोड़िए।'
-            : 'Structure is fine; add one concrete number or name.',
-        'strongerAnswer': hi
-            ? 'नमूना इंजन — असली मॉडल आपके जवाब को दोबारा लिखेगा।'
-            : 'Sample engine — the real model rewrites your actual answer.',
-      });
-    }
-    if (prompt.contains('"rewrittenBullets"')) {
-      return jsonEncode({
-        'verdict': hi
-            ? 'रिज़्यूमे पढ़ने योग्य है; प्रभाव की संख्याएँ कम हैं।'
-            : 'Readable resume; light on measurable impact.',
-        'fixes': [
-          hi ? 'हर बुलेट में एक संख्या' : 'One number per bullet',
-          hi ? 'सारांश को 3 पंक्तियों में' : 'Cut the summary to 3 lines'
-        ],
-        'rewrittenBullets': [
-          hi
-              ? 'नमूना: 40% तेज़ रिलीज़ के लिए CI बनाया'
-              : 'Sample: Built CI that cut release time 40%'
-        ],
-        'missingKeywords': ['Flutter', 'CI/CD'],
-      });
-    }
-    return hi
-        ? 'नमूना कोच: एक बात आज करें — एक आवेदन, एक मॉक। बाक़ी कल।'
-        : 'Sample coach: do one thing today — one application, one mock. The rest is tomorrow.';
+  EngineKind get kind => EngineKind.builtIn;
+
+  Future<void> _pause() =>
+      delay > Duration.zero ? Future<void>.delayed(delay) : Future.value();
+
+  @override
+  Future<List<MockQuestion>> questions(QuestionsRequest r) async {
+    await _pause();
+    return [
+      for (final q in _rules.questions(r.round.id, seed: seed))
+        MockQuestion(
+            question: q.text(r.hindi), lookingFor: q.lookingFor(r.hindi)),
+    ];
+  }
+
+  @override
+  Future<AnswerScore> score(
+      {required MockQuestion question,
+      required String answer,
+      required CoachProfile profile,
+      required bool hindi}) async {
+    await _pause();
+    final r = _rules.score(
+      question: question.question,
+      answer: answer,
+      skills: profile.skills,
+      hindi: hindi,
+    );
+    return AnswerScore(
+      structure: r.structure,
+      specificity: r.specificity,
+      feedback: r.feedback,
+      // Rules cannot rewrite someone's answer, so nothing is offered. The
+      // screen hides the panel when this is empty.
+      strongerAnswer: '',
+    );
+  }
+
+  @override
+  Future<ResumeReview> reviewResume(ResumeRequest r) async {
+    await _pause();
+    final review = _rules.reviewResume(
+      resume: r.resume,
+      jobDescription: r.jobDescription,
+      hindi: r.hindi,
+    );
+    return ResumeReview(
+      verdict: review.verdict,
+      fixes: review.fixes,
+      rewrittenBullets: const [],
+      missingKeywords: review.missingKeywords,
+    );
+  }
+
+  @override
+  Future<String> ask(
+      {required String question,
+      required CoachProfile profile,
+      required bool hindi}) async {
+    await _pause();
+    return _rules.ask(question, hindi: hindi);
   }
 }
 
@@ -393,7 +383,11 @@ class OnlineCoachEngine extends _JsonCoachEngine {
       : _client = client ?? http.Client();
   final String apiKey;
   final http.Client _client;
-  static const modelName = 'gemini-2.0-flash';
+
+  /// Google shut `gemini-2.0-flash` down on 1 June 2026, which broke this
+  /// engine for anyone with a key. Check the deprecations page before every
+  /// release: https://ai.google.dev/gemini-api/docs/deprecations
+  static const modelName = 'gemini-3.5-flash-lite';
 
   @override
   EngineKind get kind => EngineKind.online;
@@ -401,12 +395,16 @@ class OnlineCoachEngine extends _JsonCoachEngine {
   @override
   Future<String> generate(String prompt) async {
     final uri = Uri.https('generativelanguage.googleapis.com',
-        '/v1beta/models/$modelName:generateContent', {'key': apiKey});
+        '/v1beta/models/$modelName:generateContent');
     final http.Response res;
     try {
       res = await _client
           .post(uri,
-              headers: {'Content-Type': 'application/json'},
+              headers: {
+                'Content-Type': 'application/json',
+                // A header, not a query parameter: URLs end up in logs.
+                'x-goog-api-key': apiKey,
+              },
               body: jsonEncode({
                 'contents': [
                   {
@@ -463,7 +461,7 @@ final coachEngineProvider = Provider<CoachEngine>((ref) {
   final key = ref.watch(apiKeyProvider);
   if (key.isNotEmpty) return OnlineCoachEngine(key);
   final installed = ref.watch(modelManagerProvider.select((s) => s.installed));
-  if (installed == null) return MockCoachEngine();
+  if (installed == null) return const BuiltInCoachEngine();
   final engine = GemmaCoachEngine(installed);
   ref.onDispose(engine.dispose);
   return engine;

@@ -5,11 +5,11 @@
     "display": "standalone",
     "background_color": "#F7F5F9",
     "theme_color": "#171320",
-    "description": "An AI relationship counsellor that runs on your phone. Free, private, works offline. English and Hindi.",
+    "description": "A daily job-hunt plan, mock interviews and a resume check for your notice period. English and Hindi.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "lang": "en-IN",
-    "categories": ["health", "lifestyle"],
+    "categories": ["business", "productivity"],
     "icons": [
         {
             "src": "icons/Icon-192.png",

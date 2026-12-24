@@ -54,7 +54,7 @@ class ModelScreen extends ConsumerWidget {
           child: Column(
             children: [
               GlassTopBar(
-                title: duringOnboarding ? s.stepOf(4, 4) : s.counsellorModel,
+                title: duringOnboarding ? s.stepOf(3, 3) : s.counsellorModel,
                 showBack: !duringOnboarding,
                 onBack: () => context.pop(),
               ),

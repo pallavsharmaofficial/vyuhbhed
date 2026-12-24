@@ -3,21 +3,19 @@
 **Your notice period, run like a campaign.**
 
 A job-hunt coach that runs on your phone. One plan every morning, mock
-interviews that score you, a resume review, and a coach for the bad
-afternoons. Offline by default — a model you download once, and nothing you
-type leaves the device unless you choose to add your own API key.
+interviews with quick feedback, a resume check, and a coach for the bad
+afternoons. Everything works offline with no AI; nothing you type leaves the
+device unless you add your own Gemini key.
 
 Flutter · Android 10+ · iOS 16+ · English and Hindi throughout.
 
 > **Where this is:** the daily plan, tracker, mock interviews, resume review,
-> job search, journal and Learn deck all work. The coach answers from a
-> scripted sample engine until a model is downloaded; Settings says so plainly
-> rather than pretending otherwise.
+> job search, journal and Learn deck all work. Out of the box the
+> coach uses rules and written answers, and says so. AI is optional.
 
 ## Try it
 
-- **Web preview** — the real app, with sample coach replies. A browser is the
-  wrong place for a model download that size.
+- **Web version** — the same app, with the built-in coach.
 - **Android APK** — on the Releases page.
 
 ## Run it
@@ -32,7 +30,7 @@ Both platform folders are checked in. There is no `flutter create` step.
 ```bash
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze --fatal-infos --fatal-warnings   # must be clean
-flutter test                                     # 212 tests
+flutter test
 ```
 
 ## The method the app is built around
@@ -44,7 +42,7 @@ Four things a day, in order, and the app tells you which one is next:
 2. **Applications** — hit the count you set. The counter on the Today screen is
    the only score that matters.
 3. **One mock interview** — HR, technical or managerial. Typed answers, scored
-   on structure and specificity, with a stronger version of what you said.
+   on structure and specificity, with what to fix.
 4. **Learn one thing** — for the role you are actually targeting.
 
 ## Layout
@@ -60,7 +58,7 @@ lib/
     learn/    the card deck
     safety/   crisis interrupt and helplines
 docs/         RELEASE.md, ACCESSIBILITY.md
-test/         212 tests; test/support/harness.dart boots the real app
+test/         test/support/harness.dart boots the real app
 ```
 
 ## The engine
@@ -68,13 +66,16 @@ test/         212 tests; test/support/harness.dart boots the real app
 `features/coach/coach_engine.dart` defines the interface. Three
 implementations sit behind it and the UI knows about none of them:
 
-- **On-device** — a quantised model via LiteRT-LM. Downloaded once, on your
+- **On-device** — a quantised model via LiteRT-LM, only in builds given a model
+  host (`SAATH_MODEL_BASE_URL`). Downloaded once, on your
   say-so, over Wi-Fi. No server, no API bill, nothing leaving the phone.
 - **Online** — your own Gemini key, pasted in Settings. Sharper answers, and
   the only mode where your text goes anywhere. The app says so at the moment
   you enable it, not in a policy nobody reads.
-- **Sample** — scripted replies, used when neither of the above is available,
-  and labelled as such everywhere it appears.
+- **Built-in** — `rules_coach.dart`. The default. Checks an answer's length,
+  order, numbers and ownership, checks a resume for missing numbers, sections
+  and keywords, and gives written answers to common job-hunt questions. No AI,
+  no network, and it says when it has no answer.
 
 ## Strings
 

@@ -13,6 +13,7 @@ import '../../theme/tokens.dart';
 import '../../ui/atmosphere.dart';
 import '../../ui/glass.dart';
 import '../../core/journal.dart';
+import '../counsellor/model/model_catalogue.dart';
 import '../counsellor/model/model_manager.dart';
 import 'coach_engine.dart';
 import 'coach_strings.dart';
@@ -96,7 +97,7 @@ class CoachSettingsScreen extends ConsumerWidget {
                           Text(
                             profile.targetRole.isEmpty
                                 ? t.targetRoleHint
-                                : '${profile.targetRole} · ${t.offers(0, profile.targetOffers)} · ${t.applicationsPerDay} ${profile.applicationsPerDay}',
+                                : '${profile.targetRole} · ${t.targetOffers}: ${profile.targetOffers} · ${t.applicationsPerDay}: ${profile.applicationsPerDay}',
                             style: tt.bodySmall
                                 ?.copyWith(fontSize: 15, color: surface.ink2),
                           ),
@@ -121,7 +122,10 @@ class CoachSettingsScreen extends ConsumerWidget {
                               style: tt.bodySmall?.copyWith(
                                   fontSize: 15, color: surface.ink2)),
                           const SizedBox(height: 12),
-                          if (modelSupportedHere)
+                          // No host, no button: a download that cannot start
+                          // is worse than not offering one.
+                          if (modelSupportedHere &&
+                              (ModelHosting.isConfigured || model.hasModel))
                             GlassButton(
                               label: model.hasModel
                                   ? s.modelRemove
@@ -207,6 +211,27 @@ class CoachSettingsScreen extends ConsumerWidget {
                             primary: false,
                             icon: Icons.delete_outline_rounded,
                             onPressed: () => _confirmDelete(context, ref, s, t),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    GlassPanel(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Eyebrow(s.helplines),
+                          const SizedBox(height: 8),
+                          Text(t.helplinesBody,
+                              style: tt.bodySmall?.copyWith(
+                                  fontSize: 15, color: surface.ink2)),
+                          const SizedBox(height: 12),
+                          GlassButton(
+                            label: t.openHelplines,
+                            primary: false,
+                            icon: Icons.call_outlined,
+                            onPressed: () =>
+                                context.push(Routes.safety, extra: true),
                           ),
                         ],
                       ),

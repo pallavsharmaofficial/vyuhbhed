@@ -16,7 +16,10 @@ import '../../ui/glass.dart';
 /// Always the dark, quiet screen regardless of theme mode: this is the one
 /// place the app deliberately stops looking like the rest of itself.
 class SafetyScreen extends ConsumerWidget {
-  const SafetyScreen({super.key});
+  const SafetyScreen({super.key, this.asked = false});
+
+  /// Opened on purpose from Settings, so the screen must not claim that
+  /// something the person wrote was worrying.
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -57,14 +60,16 @@ class SafetyScreen extends ConsumerWidget {
                                 color: Palette.sageDark, size: 26),
                           ),
                           const SizedBox(height: 18),
-                          Text(s.safetyTitle,
+                          Text(asked ? s.helplines : s.safetyTitle,
                               style: t.headlineMedium?.copyWith(
                                   fontSize: 30, color: Palette.inkDark)),
                           const SizedBox(height: 14),
-                          Text(s.safetyBody1,
-                              style:
-                                  t.bodyLarge?.copyWith(color: surface.ink2)),
-                          const SizedBox(height: 10),
+                          if (!asked) ...[
+                            Text(s.safetyBody1,
+                                style:
+                                    t.bodyLarge?.copyWith(color: surface.ink2)),
+                            const SizedBox(height: 10),
+                          ],
                           Text(s.safetyBody2,
                               style:
                                   t.bodyLarge?.copyWith(color: surface.ink2)),
@@ -75,7 +80,7 @@ class SafetyScreen extends ConsumerWidget {
                           ],
                           const SizedBox(height: 20),
                           GlassButton(
-                            label: s.imOkayKeepTalking,
+                            label: asked ? s.close : s.imOkayKeepTalking,
                             primary: false,
                             onPressed: () {
                               // Was persisted but never written from anywhere.

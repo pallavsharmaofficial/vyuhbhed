@@ -118,7 +118,9 @@ class _ResumeScreenState extends ConsumerState<ResumeScreen> {
                           ]),
                           error: (_, __) => Row(children: [
                             Expanded(
-                                child: Text(t.coachFailed,
+                                child: Text(
+                                    t.coachFailed(
+                                        ref.watch(coachEngineProvider).kind),
                                     style: tt.bodySmall?.copyWith(
                                         fontSize: 14, color: surface.ink2))),
                             GlassChip(

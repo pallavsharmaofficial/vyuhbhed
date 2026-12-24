@@ -39,6 +39,9 @@ void main() {
     }
     for (final k in EngineKind.values) {
       expect(en.engineKind(k), isNotEmpty);
+      expect(en.coachFailed(k), isNotEmpty);
+      expect(hi.coachFailed(k), matches(devanagari));
+      expect(hi.practiceBody(k), matches(devanagari));
     }
   });
 

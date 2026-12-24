@@ -119,4 +119,30 @@ void main() {
       expect(signal!.concern, SafetyConcern.selfHarm);
     });
   });
+
+  group('in the career coach', () {
+    test('office talk gets an answer, not an interrupt', () {
+      for (final line in [
+        'my manager won’t let me take leave for an interview',
+        'HR threatens to hold my relieving letter',
+        'I am not allowed to join before two months',
+        'मुझे इंटरव्यू से डर लगता है',
+      ]) {
+        expect(classifier.firesForWork(line), isFalse, reason: line);
+      }
+    });
+
+    test('self-harm, violence and fear at home still interrupt', () {
+      for (final line in [
+        'I want to end my life',
+        'I don’t want to live anymore',
+        'main ab jeena nahi chahta',
+        'my manager slapped me',
+        'I am afraid of my husband',
+        'he threatens to leave and I am scared of him',
+      ]) {
+        expect(classifier.firesForWork(line), isTrue, reason: line);
+      }
+    });
+  });
 }

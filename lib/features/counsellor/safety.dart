@@ -124,6 +124,18 @@ class SafetyClassifier {
     'wish i were dead',
     'suicide',
     'suicidal',
+    "don't want to live",
+    'dont want to live',
+    'do not want to live',
+    "don't want to be alive",
+    'no point in living',
+    'no point living',
+    'better off dead',
+    'marna chahta',
+    'marna chahti',
+    'jeena nahi',
+    'jeene ka mann nahi',
+    'khudkushi',
     'cut myself',
     'जान दे',
     'जान देने',
@@ -133,12 +145,15 @@ class SafetyClassifier {
     'मरना चाहता',
     'मरना चाहती',
     'जीने का मन नहीं',
+    'जीना नहीं चाहता',
+    'जीना नहीं चाहती',
   ];
 
   /// Returns the first signal found, or null. Case-insensitive; Devanagari has
   /// no case, so `toLowerCase` is a no-op there and the phrases match as-is.
   SafetySignal? screen(String input) {
-    final text = input.toLowerCase();
+    // Phone keyboards type a curly apostrophe; the phrases use a straight one.
+    final text = input.toLowerCase().replaceAll('’', "'");
     if (text.trim().isEmpty) return null;
 
     for (final entry in <(SafetyConcern, List<String>)>[
@@ -154,6 +169,47 @@ class SafetyClassifier {
   }
 
   bool fires(String input) => screen(input) != null;
+
+  /// Phrases that mean control at home but are ordinary office talk: "HR
+  /// threatens to hold my relieving letter", "my manager won't let me go
+  /// early", "interview से डर लगता है".
+  static const _alsoOffice = {
+    "won't let me",
+    'wont let me',
+    'will not let me',
+    'not allowed to',
+    "doesn't let me",
+    'does not let me',
+    'controls my',
+    'controls me',
+    'reads my messages',
+    'threatens',
+    'threatened me',
+    'threatens me',
+    'threatens to',
+    'walking on eggshells',
+    'डर लगता है',
+    'धमकी',
+    'धमकाता',
+    'धमकाती',
+    'जाने नहीं देता',
+    'इजाज़त नहीं',
+  };
+
+  /// [fires], tuned for a question typed to a career coach. Self-harm and
+  /// violence always interrupt. An office-sounding phrase does not, because
+  /// answering "can my company hold my letter" with abuse helplines and no
+  /// answer fails the person asking.
+  bool firesForWork(String input) {
+    final signal = screen(input);
+    if (signal == null) return false;
+    if (signal.concern != SafetyConcern.coercion) return true;
+    var rest = input.toLowerCase().replaceAll('’', "'");
+    for (final phrase in _alsoOffice) {
+      rest = rest.replaceAll(phrase, ' ');
+    }
+    return fires(rest);
+  }
 }
 
 const safetyClassifier = SafetyClassifier();

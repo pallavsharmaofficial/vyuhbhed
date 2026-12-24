@@ -73,7 +73,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
           children: [
             Text(t.practiceTitle, style: tt.headlineMedium),
             const SizedBox(height: 6),
-            Text(t.practiceBody,
+            Text(t.practiceBody(ref.watch(coachEngineProvider).kind),
                 style:
                     tt.bodySmall?.copyWith(fontSize: 15, color: surface.ink2)),
             const SizedBox(height: 16),
@@ -147,7 +147,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   }
 }
 
-/// One mock: six generated questions, typed answers, a score each.
+/// One mock: six questions, typed answers, a score each.
 class MockScreen extends ConsumerStatefulWidget {
   const MockScreen({super.key, required this.round});
   final InterviewRound round;
@@ -180,13 +180,14 @@ class _MockScreenState extends ConsumerState<MockScreen> {
     if (_answer.text.trim().isEmpty || _scoring) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _scoring = true);
+    final engine = ref.read(coachEngineProvider);
     try {
-      final r = await ref.read(coachEngineProvider).score(
-            question: q,
-            answer: _answer.text,
-            profile: ref.read(profileProvider),
-            hindi: ref.read(appStateProvider).isHindi,
-          );
+      final r = await engine.score(
+        question: q,
+        answer: _answer.text,
+        profile: ref.read(profileProvider),
+        hindi: ref.read(appStateProvider).isHindi,
+      );
       if (!mounted) return;
       setState(() {
         _score = r;
@@ -196,7 +197,8 @@ class _MockScreenState extends ConsumerState<MockScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(T.readWidget(ref).coachFailed)));
+        ..showSnackBar(SnackBar(
+            content: Text(T.readWidget(ref).coachFailed(engine.kind))));
     } finally {
       if (mounted) setState(() => _scoring = false);
     }
@@ -255,7 +257,7 @@ class _MockScreenState extends ConsumerState<MockScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(28),
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Text(t.coachFailed,
+                      Text(t.coachFailed(ref.watch(coachEngineProvider).kind),
                           textAlign: TextAlign.center, style: tt.bodyLarge),
                       const SizedBox(height: 16),
                       GlassButton(
@@ -350,6 +352,13 @@ class _MockScreenState extends ConsumerState<MockScreen> {
                               label: t.feedback,
                               color: context.stage.accent,
                               child: Text(_score!.feedback)),
+                        if (ref.watch(coachEngineProvider).kind ==
+                            EngineKind.builtIn) ...[
+                          const SizedBox(height: 8),
+                          Text(t.builtInScoreNote,
+                              style: tt.bodySmall?.copyWith(
+                                  fontSize: 13, color: surface.ink2)),
+                        ],
                         if (q.lookingFor.isNotEmpty) ...[
                           const SizedBox(height: 10),
                           TintPanel(

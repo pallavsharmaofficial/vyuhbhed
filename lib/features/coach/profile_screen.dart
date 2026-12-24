@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/router.dart';
+import '../../app/web_frame.dart';
 import '../../core/app_state.dart';
 import '../../core/strings.dart';
 import '../../theme/theme.dart';
 import '../../theme/tokens.dart';
 import '../../ui/atmosphere.dart';
 import '../../ui/glass.dart';
+import '../counsellor/model/model_catalogue.dart';
 import 'coach_strings.dart';
 import 'profile.dart';
 
@@ -72,7 +74,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ));
     if (!mounted) return;
     if (widget.duringOnboarding) {
-      context.push(Routes.onboardingModel);
+      if (modelSupportedHere && ModelHosting.isConfigured) {
+        context.push(Routes.onboardingModel);
+        return;
+      }
+      // Nothing to download in this build, so there is no step to show. The
+      // built-in coach is already here.
+      await ref.read(appStateProvider.notifier).completeOnboarding();
+      if (mounted) context.go(Routes.today);
     } else {
       context.pop();
     }
@@ -106,7 +115,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Column(
             children: [
               GlassTopBar(
-                title: widget.duringOnboarding ? s.stepOf(2, 3) : t.editProfile,
+                title: widget.duringOnboarding
+                    ? s.stepOf(2,
+                        modelSupportedHere && ModelHosting.isConfigured ? 3 : 2)
+                    : t.editProfile,
                 onBack: () => context.pop(),
               ),
               Expanded(

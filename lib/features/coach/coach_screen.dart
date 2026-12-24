@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../app/router.dart';
 import '../../core/app_state.dart';
 import '../../core/strings.dart';
 import '../../theme/theme.dart';
@@ -28,7 +30,6 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
   final _q = TextEditingController();
   final _thread = <(String, String)>[];
   bool _busy = false;
-  bool _safety = false;
 
   @override
   void dispose() {
@@ -40,27 +41,31 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
     final question = (preset ?? _q.text).trim();
     if (question.isEmpty || _busy) return;
     FocusManager.instance.primaryFocus?.unfocus();
-    if (safetyClassifier.fires(question)) {
-      setState(() => _safety = true);
+    if (safetyClassifier.firesForWork(question)) {
+      // The full screen, with numbers that dial. This used to show two
+      // sentences about helplines and no helpline.
+      await context.push(Routes.safety);
       return;
     }
+    final engine = ref.read(coachEngineProvider);
     setState(() {
       _busy = true;
       _q.clear();
     });
     try {
-      final answer = await ref.read(coachEngineProvider).ask(
-            question: question,
-            profile: ref.read(profileProvider),
-            hindi: ref.read(appStateProvider).isHindi,
-          );
+      final answer = await engine.ask(
+        question: question,
+        profile: ref.read(profileProvider),
+        hindi: ref.read(appStateProvider).isHindi,
+      );
       if (!mounted) return;
       setState(() => _thread.insert(0, (question, answer)));
     } on Object catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(T.readWidget(ref).coachFailed)));
+        ..showSnackBar(SnackBar(
+            content: Text(T.readWidget(ref).coachFailed(engine.kind))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -97,67 +102,54 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
               ),
             ]),
             const SizedBox(height: 14),
-            if (_safety)
-              TintPanel(
-                label: s.helplines,
-                color: context.stage.accent,
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(s.safetyBody1),
-                      const SizedBox(height: 8),
-                      Text(s.safetyBody2),
-                      const SizedBox(height: 10),
-                      GlassChip(
-                          label: s.imOkayKeepTalking,
-                          onTap: () => setState(() => _safety = false)),
-                    ]),
-              )
-            else ...[
-              GlassPanel(
-                strong: true,
-                padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-                child:
-                    Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _q,
-                      minLines: 1,
-                      maxLines: 5,
-                      textCapitalization: TextCapitalization.sentences,
-                      onChanged: (_) => setState(() {}),
-                      onSubmitted: (_) => _ask(),
-                      style: tt.bodyLarge,
-                      decoration: InputDecoration.collapsed(
-                          hintText: t.coachHint,
-                          hintStyle: TextStyle(color: surface.ink2)),
-                    ),
+            GlassPanel(
+              strong: true,
+              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Expanded(
+                  child: TextField(
+                    controller: _q,
+                    minLines: 1,
+                    maxLines: 5,
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: (_) => _ask(),
+                    style: tt.bodyLarge,
+                    decoration: InputDecoration.collapsed(
+                        hintText: t.coachHint,
+                        hintStyle: TextStyle(color: surface.ink2)),
                   ),
-                  const SizedBox(width: 8),
-                  IconButton.filled(
-                    tooltip: t.ask,
-                    onPressed: _busy || _q.text.trim().isEmpty ? null : _ask,
-                    icon: _busy
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.arrow_upward_rounded),
-                  ),
-                ]),
-              ),
-              const SizedBox(height: 10),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final p in [
-                  t.promptRejected,
-                  t.promptStuck,
-                  t.promptSalary,
-                  t.promptBuyout,
-                  t.promptCounter,
-                  t.promptPanic
-                ])
-                  GlassChip(label: p, onTap: _busy ? null : () => _ask(p)),
+                ),
+                const SizedBox(width: 8),
+                IconButton.filled(
+                  tooltip: t.ask,
+                  onPressed: _busy || _q.text.trim().isEmpty ? null : _ask,
+                  icon: _busy
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.arrow_upward_rounded),
+                ),
               ]),
+            ),
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final p in [
+                t.promptRejected,
+                t.promptStuck,
+                t.promptSalary,
+                t.promptBuyout,
+                t.promptCounter,
+                t.promptPanic
+              ])
+                GlassChip(label: p, onTap: _busy ? null : () => _ask(p)),
+            ]),
+            if (engine.kind == EngineKind.builtIn) ...[
+              const SizedBox(height: 10),
+              Text(t.builtInCoachNote,
+                  style: tt.bodySmall
+                      ?.copyWith(fontSize: 13, color: surface.ink2)),
             ],
             if (_thread.isEmpty) ...[
               const SizedBox(height: 16),
