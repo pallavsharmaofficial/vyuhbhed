@@ -338,7 +338,7 @@ class RulesCoach {
   static final _phone =
       RegExp(r'(?:\+?91[\s-]?)?[6-9]\d{2}[\s-]?\d{2,3}[\s-]?\d{4,5}');
   static final _ownership = RegExp(
-      r"\bi\s+(?:\w+ly\s+)?(?:led|built|made|wrote|designed|decided|shipped|fixed|ran|owned|created|moved|reduced|increased|improved|managed|handled|proposed|started|changed|cut|set|took|found|worked|mentored|hired|negotiated|automated|launched|delivered|solved|introduced|learned|learnt|asked|spoke|split|rewrote|migrated|am|have|want)\b|\bmy\s+(?:role|decision|part|job|team)\b|मैंने|मेरी|मेरा|मैं ");
+      r'\bi\s+(?:\w+ly\s+)?(?:led|built|made|wrote|designed|decided|shipped|fixed|ran|owned|created|moved|reduced|increased|improved|managed|handled|proposed|started|changed|cut|set|took|found|worked|mentored|hired|negotiated|automated|launched|delivered|solved|introduced|learned|learnt|asked|spoke|split|rewrote|migrated|am|have|want)\b|\bmy\s+(?:role|decision|part|job|team)\b|मैंने|मेरी|मेरा|मैं ');
   static final _sequence = RegExp(
       r'\b(?:first|then|after|before|when|while|because|so|next|finally|at that time|currently|previously|later|once)\b|पहले|फिर|उसके बाद|जब|क्योंकि|इसलिए|अंत में|अभी');
   static final _result = RegExp(
@@ -622,7 +622,7 @@ class RulesCoach {
   static final _topics = <_Topic>[
     _Topic(
       RegExp(
-          r"counter[\s-]?offer|काउंटर|retention (?:offer|bonus)|asked me to stay"),
+          r'counter[\s-]?offer|काउंटर|retention (?:offer|bonus)|asked me to stay'),
       'Write down why you started looking. If the counter-offer fixes only the money and money was not the reason, the reason is still there.\n\nBefore you decide, ask for the new terms in writing: salary, role, and when each takes effect. Then compare it with the other offer on work, manager and growth as well as pay.\n\nToday: write your three reasons for leaving and mark which ones this offer really solves.',
       'लिखिए कि आपने नौकरी ढूँढना क्यों शुरू किया था। अगर काउंटर-ऑफ़र सिर्फ़ पैसा ठीक करता है और वजह पैसा नहीं थी, तो वजह अब भी वहीं है।\n\nतय करने से पहले नई शर्तें लिखित में माँगिए: सैलरी, भूमिका, और हर चीज़ कब से लागू होगी। फिर दूसरे ऑफ़र से तुलना काम, मैनेजर और आगे बढ़ने के मौक़े पर भी कीजिए।\n\nआज: छोड़ने की तीन वजहें लिखिए और देखिए यह ऑफ़र सच में कौन-सी सुलझाता है।',
     ),
